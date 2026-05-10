@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NewsHub - منصة الأخبار وسوق العمل</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb; --primary-dark: #1d4ed8; --bg: #f1f5f9;
+            --card: #ffffff; --text: #0f172a; --text-secondary: #64748b;
+            --border: #e2e8f0; --success: #10b981; --danger: #ef4444;
+            --radius: 16px; --radius-sm: 8px; --shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Tajawal', sans-serif; background: var(--bg); color: var(--text); transition: 0.3s; }
+
+        /* Navbar */
+        .navbar { position: fixed; top: 0; width: 100%; height: 70px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 1000; }
+        .nav-links { display: flex; gap: 10px; }
+        .nav-link { padding: 8px 16px; border-radius: var(--radius-sm); border: none; background: none; cursor: pointer; color: var(--text-secondary); font-weight: 600; font-family: inherit; }
+        .nav-link.active { color: var(--primary); background: rgba(37,99,235,0.1); }
+
+        /* Layout */
+        .container { max-width: 1200px; margin: 90px auto 20px; display: grid; grid-template-columns: 280px 1fr 300px; gap: 20px; padding: 0 20px; }
+        @media (max-width: 1000px) { .container { grid-template-columns: 1fr; } .sidebar, .right-sidebar { display: none; } }
+
+        /* Cards & Components */
+        .card { background: var(--card); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow); }
+        .btn { padding: 10px 20px; border-radius: var(--radius-sm); border: none; cursor: pointer; font-weight: 600; font-family: inherit; transition: 0.3s; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-ghost { background: none; color: var(--text-secondary); font-size: 1.2rem; }
+
+        /* News Feed */
+        .post { background: var(--card); border-radius: var(--radius); padding: 20px; margin-bottom: 15px; box-shadow: var(--shadow); }
+        .post-header { display: flex; gap: 12px; margin-bottom: 12px; }
+        .avatar { width: 45px; height: 45px; border-radius: 50%; background: #ddd; }
+
+        /* Job Market */
+        .job-card { display: flex; justify-content: space-between; align-items: center; padding: 15px; border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 10px; }
+        .job-price { color: var(--success); font-weight: bold; }
+
+        /* Chat System */
+        .chat-btn { position: fixed; bottom: 30px; left: 30px; width: 60px; height: 60px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.2); z-index: 999; }
+        .chat-window { position: fixed; bottom: 100px; left: 30px; width: 320px; height: 400px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); display: none; flex-direction: column; z-index: 1000; border: 1px solid var(--border); }
+        .chat-header { padding: 15px; background: var(--primary); color: white; border-radius: var(--radius) var(--radius) 0 0; display: flex; justify-content: space-between; }
+        .chat-body { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .msg { padding: 8px 12px; border-radius: 12px; max-width: 80%; font-size: 0.9rem; }
+        .msg.sent { background: var(--primary); color: white; align-self: flex-end; }
+        .msg.received { background: var(--bg); align-self: flex-start; }
+        .chat-footer { padding: 10px; border-top: 1px solid var(--border); display: flex; gap: 5px; }
+
+        .toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 10px 25px; border-radius: 20px; z-index: 10000; display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="toast" class="toast">تم الإرسال بنجاح</div>
+
+    <nav class="navbar">
+        <div style="font-weight: 900; font-size: 1.5rem; color: var(--primary); cursor:pointer" onclick="location.reload()">NewsHub</div>
+        <div class="nav-links">
+            <button class="nav-link active" onclick="showSection('news')"><i class="fas fa-home"></i> الرئيسية</button>
+            <button class="nav-link" onclick="showSection('jobs')"><i class="fas fa-briefcase"></i> سوق العمل</button>
+        </div>
+        <div>
+            <button class="btn btn-ghost" onclick="toggleTheme()"><i class="fas fa-moon" id="tIcon"></i></button>
+            <button class="btn btn-primary">دخول</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <aside class="sidebar">
+            <div class="card">
+                <h3>تريند اليوم</h3>
+                <p style="margin-top:10px; color:var(--text-secondary)">#ذكاء_اصطناعي</p>
+                <p style="color:var(--text-secondary)">#أخبار_السعودية</p>
+            </div>
+        </aside>
+
+        <main id="mainContent">
+            </main>
+
+        <aside class="right-sidebar">
+            <div class="card">
+                <h3>مقترحات</h3>
+                <p style="font-size:0.9rem; margin-top:10px">تابع أهم الصحفيين المستقلين</p>
+            </div>
+        </aside>
+    </div>
+
+    <div class="chat-btn" onclick="toggleChat()"><i class="fas fa-comments"></i></div>
+    
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header">
+            <span>دردشة المراسلين</span>
+            <i class="fas fa-times" onclick="toggleChat()" style="cursor:pointer"></i>
+        </div>
+        <div class="chat-body" id="chatBody">
+            <div class="msg received">مرحباً! هل أنت متاح لتغطية ميدانية؟</div>
+        </div>
+        <div class="chat-footer">
+            <input type="text" id="chatInput" style="flex:1; padding:8px; border:1px solid var(--border); border-radius:5px" placeholder="اكتب رسالة...">
+            <button class="btn btn-primary" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script>
+        // التبديل بين الأقسام
+        function showSection(type) {
+            const main = document.getElementById('mainContent');
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            
+            if(type === 'news') {
+                event.target.classList.add('active');
+                main.innerHTML = `
+                    <div class="card">
+                        <textarea style="width:100%; padding:10px; border:1px solid var(--border); border-radius:8px" placeholder="ماذا يحدث في العالم؟"></textarea>
+                        <button class="btn btn-primary" style="margin-top:10px" onclick="showToast('تم النشر!')">نشر خبر</button>
+                    </div>
+                    <div class="post">
+                        <div class="post-header"><img src="https://i.pravatar.cc/150?img=1" class="avatar"> <b>أحمد علي</b></div>
+                        <p>عاجل: تقنيات جديدة تغير مفهوم الصحافة الرقمية في 2026.</p>
+                    </div>
+                `;
+            } else if(type === 'jobs') {
+                event.target.classList.add('active');
+                main.innerHTML = `
+                    <div class="card">
+                        <h2><i class="fas fa-briefcase"></i> سوق العمل الإخباري</h2><br>
+                        <div class="job-card">
+                            <div><b>تغطية مؤتمر تقني</b><br><small>الرياض - 3 أيام</small></div>
+                            <div class="job-price">$400</div>
+                            <button class="btn btn-primary" onclick="showToast('تم التقديم')">تقدم</button>
+                        </div>
+                        <div class="job-card">
+                            <div><b>كتابة تقرير اقتصادي</b><br><small>عن بعد</small></div>
+                            <div class="job-price">$150</div>
+                            <button class="btn btn-primary" onclick="showToast('تم التقديم')">تقدم</button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // الدردشة
+        function toggleChat() {
+            const win = document.getElementById('chatWindow');
+            win.style.display = win.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            if(!input.value) return;
+            const body = document.getElementById('chatBody');
+            body.innerHTML += `<div class="msg sent">${input.value}</div>`;
+            input.value = '';
+            setTimeout(() => {
+                body.innerHTML += `<div class="msg received">جاري تحويلك للمسؤول...</div>`;
+                body.scrollTop = body.scrollHeight;
+            }, 1000);
+        }
+
+        // الوضع الليلي
+        let dark = false;
+        function toggleTheme() {
+            dark = !dark;
+            const root = document.documentElement;
+            const icon = document.getElementById('tIcon');
+            if(dark) {
+                root.style.setProperty('--bg', '#0f172a');
+                root.style.setProperty('--card', '#1e293b');
+                root.style.setProperty('--text', '#f1f5f9');
+                root.style.setProperty('--border', '#334155');
+                icon.className = "fas fa-sun";
+            } else {
+                location.reload(); // أسرع طريقة للعودة للوضع الطبيعي
+            }
+        }
+
+        // تنبيهات
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 3000);
+        }
+
+        // تشغيل القسم الرئيسي عند الفتح
+        window.onload = () => showSection('news');
+    </script>
+</body>
+</html>
